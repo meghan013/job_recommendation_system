@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% if user.is_authenticated and recommended_jobs %}
+<!-- Hero Section for Logged-in Users -->
+<div class="hero-section bg-gradient-primary text-white py-5">
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Welcome back, {{ user.username }}!</h1>
+                <p class="lead mb-4">We've found some great job matches based on your profile.</p>
+                <a href="{% url 'recommended_jobs' %}" class="btn btn-light btn-lg me-2">View All Recommendations</a>
+                <a href="{% url 'profile' %}" class="btn btn-outline-light btn-lg">Update Profile</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Your Top Job Matches</h2>
+        <a href="{% url 'recommended_jobs' %}" class="btn btn-outline-primary">View All</a>
+    </div>
+
+    <div class="row">
+        {% for job_data in recommended_jobs %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 job-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h5 class="card-title mb-1">{{ job_data.job.title }}</h5>
+                            <h6 class="card-subtitle text-muted">{{ job_data.job.company }}</h6>
+                        </div>
+                        <span class="badge match-badge">{{ job_data.score }}% Match</span>
+                    </div>
+
+                    <p class="card-text text-muted small">
+                        <i class="bi bi-geo-alt"></i> {{ job_data.job.location }}<br>
+                        <i class="bi bi-briefcase"></i> {{ job_data.job.get_job_type_display }}
+                    </p>
+
+                    <div class="skill-match mb-3">
+                        <h6 class="text-primary">Matched Skills:</h6>
+                        <div class="d-flex flex-wrap gap-1">
+                            {% for skill in job_data.matched_skills|slice:":5" %}
+                            <span class="badge bg-primary-light text-primary">{{ skill.name }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        {% if job_data.job and job_data.job.jobid %}
+    <a href="{% url 'job_detail' job_data.job.jobid %}" class="btn btn-sm btn-primary">View Details</a>
+{% else %}
+    <span class="text-muted">No details</span>
+{% endif %}
+
+                        <small class="text-muted">{{ job_data.job.posted_date|timesince }} ago</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% else %}
+<!-- Hero Section for Anonymous Users -->
+<div class="hero-section bg-gradient-primary text-white py-5">
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Find Your Dream Job Today</h1>
+                <p class="lead mb-4">Join thousands of professionals who found their perfect match through our intelligent job recommendation platform.</p>
+                <a href="{% url 'register' %}" class="btn btn-light btn-lg me-2">Get Started</a>
+                <a href="{% url 'job_list' %}" class="btn btn-outline-light btn-lg">Browse Jobs</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <h2 class="text-center mb-5">Featured Jobs</h2>
+    <div class="row">
+        {% for job in top_jobs %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 job-card">
+                <div class="card-body">
+                    <h5 class="card-title">{{ job.title }}</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">{{ job.company }}</h6>
+                    <p class="card-text text-muted small">
+                        <i class="bi bi-geo-alt"></i> {{ job.location }}<br>
+                        <i class="bi bi-briefcase"></i> {{ job.get_job_type_display }}
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge bg-primary">{{ job.experience_level }}</span>
+                        <a href="{% url 'job_detail' job.jobid %}" class="btn btn-sm btn-outline-primary">View Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="text-center mt-4">
+        <a href="{% url 'job_list' %}" class="btn btn-primary">View All Jobs</a>
+    </div>
+</div>
+
+<div class="bg-light py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <h2 class="mb-4">How It Works</h2>
+                <div class="d-flex mb-3">
+                    <div class="me-4">
+                        <div class="icon-circle bg-primary text-white">1</div>
+                    </div>
+                    <div>
+                        <h5>Create Your Profile</h5>
+                        <p class="text-muted">Register and upload your resume to get started.</p>
+                    </div>
+                </div>
+                <div class="d-flex mb-3">
+                    <div class="me-4">
+                        <div class="icon-circle bg-primary text-white">2</div>
+                    </div>
+                    <div>
+                        <h5>We Analyze Your Skills</h5>
+                        <p class="text-muted">Our system extracts your skills and experience from your resume.</p>
+                    </div>
+                </div>
+                <div class="d-flex">
+                    <div class="me-4">
+                        <div class="icon-circle bg-primary text-white">3</div>
+                    </div>
+                    <div>
+                        <h5>Get Personalized Recommendations</h5>
+                        <p class="text-muted">Receive job matches tailored to your profile.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <img src="/static/images/hero-bg.jpg" alt="Career growth" class="img-fluid rounded shadow">
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

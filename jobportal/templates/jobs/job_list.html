@@ -1,0 +1,71 @@
+<!-- job_list.html -->
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form method="GET">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                {{ form.search|as_crispy_field }}
+                            </div>
+                            <div class="col-md-3">
+                                {{ form.location|as_crispy_field }}
+                            </div>
+                            <div class="col-md-3">
+                                {{ form.job_type|as_crispy_field }}
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary w-100">Search</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for job in jobs %}
+        <div class="col-12 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ job.title }}</h4>
+                            <h5 class="card-subtitle mb-2 text-muted">{{ job.company }}</h5>
+                            <p class="card-text text-muted">
+                                <i class="bi bi-geo-alt"></i> {{ job.location }} |
+                                <i class="bi bi-briefcase"></i> {{ job.get_job_type_display }} |
+                                <i class="bi bi-clock"></i> {{ job.posted_date|date:"M d, Y" }}
+                            </p>
+                        </div>
+                        <div class="text-end">
+                            {% if job.experience_level %}
+                            <span class="badge bg-primary mb-2">{{ job.experience_level }}</span>
+                            {% endif %}
+                            <br>
+                            <a href="{% url 'job_detail' job.jobid %}" class="btn btn-sm btn-primary">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-exclamation-circle display-4 text-muted mb-4"></i>
+                    <h3 class="mb-3">No Jobs Found</h3>
+                    <p class="text-muted">Try adjusting your search filters</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

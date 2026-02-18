@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="bg-light py-4 mb-4">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="mb-0">Recommended Jobs</h1>
+            <a href="{% url 'profile' %}" class="btn btn-outline-primary">Update Profile</a>
+        </div>
+        <p class="text-muted mb-0">Jobs tailored to your skills and experience</p>
+    </div>
+</div>
+
+<div class="container py-3">
+    <div class="row">
+        <div class="col-md-4 col-lg-3 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Filter Jobs</h5>
+                    <form method="GET" class="filter-form">
+                        <div class="mb-3">
+                            <label for="jobType" class="form-label">Job Type</label>
+                            <select class="form-select" id="jobType" name="job_type">
+                                <option value="">All Types</option>
+                                <option value="FT">Full-time</option>
+                                <option value="PT">Part-time</option>
+                                <option value="CT">Contract</option>
+                                <option value="IN">Internship</option>
+                                <option value="RM">Remote</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="minMatch" class="form-label">Minimum Match %</label>
+                            <input type="range" class="form-range" id="minMatch" name="min_match" min="0" max="100" value="50">
+                            <div class="d-flex justify-content-between">
+                                <small>0%</small>
+                                <small>100%</small>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Apply Filters</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8 col-lg-9">
+            {% if recommended_jobs %}
+            <div class="row">
+                {% for job_data in recommended_jobs %}
+                <div class="col-12 mb-4">
+                    <div class="card job-card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h3 class="card-title mb-1">{{ job_data.job.title }}</h3>
+                                    <h4 class="card-subtitle text-muted">{{ job_data.job.company }}</h4>
+                                </div>
+                                <span class="badge match-badge">{{ job_data.score }}% Match</span>
+                            </div>
+                            
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <span class="badge bg-primary">{{ job_data.job.get_job_type_display }}</span>
+                                <span class="badge bg-secondary">{{ job_data.job.experience_level }}</span>
+                                <span class="badge bg-success"><i class="bi bi-geo-alt"></i> {{ job_data.job.location }}</span>
+                                {% if job_data.job.salary %}
+                                <span class="badge bg-info"><i class="bi bi-cash"></i> {{ job_data.job.salary }}</span>
+                                {% endif %}
+                            </div>
+                            
+                            <p class="card-text mb-4">{{ job_data.job.description|truncatewords:30 }}</p>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <h5 class="text-primary">Matched Skills</h5>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        {% for skill in job_data.matched_skills|slice:":8" %}
+                                        <span class="badge bg-primary-light text-primary">{{ skill.name }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h5 class="text-warning">Missing Skills</h5>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        {% for skill in job_data.missing_skills|slice:":8" %}
+                                        <span class="badge bg-warning-light text-warning">{{ skill.name }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">Posted {{ job_data.job.posted_date|timesince }} ago</small>
+                                <div>
+                                    <button class="btn btn-outline-secondary me-2">Save</button>
+                                   {% if job_data.job and job_data.job.jobid %}
+    <a href="{% url 'job_detail' job_data.job.jobid %}" class="btn btn-sm btn-primary">View Details</a>
+{% else %}
+    <span class="text-muted">No details</span>
+{% endif %}
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-exclamation-circle display-4 text-muted mb-4"></i>
+                    <h3 class="mb-3">No Recommended Jobs Found</h3>
+                    <p class="text-muted mb-4">We couldn't find any jobs matching your profile. Try updating your skills or preferences.</p>
+                    <a href="{% url 'profile' %}" class="btn btn-primary">Update Profile</a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

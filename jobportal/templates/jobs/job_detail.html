@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-4">
+                        <div>
+                            <h2 class="card-title">{{ job.title }}</h2>
+                            <h3 class="card-subtitle text-muted">{{ job.company }}</h3>
+                        </div>
+                        {% if match_score %}
+                        <span class="badge bg-primary fs-6">{{ match_score }}% Match</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <span class="badge bg-primary">{{ job.get_job_type_display }}</span>
+                        {% if job.experience_level %}
+                        <span class="badge bg-secondary">{{ job.experience_level }}</span>
+                        {% endif %}
+                        <span class="badge bg-success">{{ job.location }}</span>
+                        {% if job.salary %}
+                        <span class="badge bg-info">{{ job.salary }}</span>
+                        {% endif %}
+                    </div>
+
+                    <h4 class="mb-3">Job Description</h4>
+                    <div class="job-description">
+                        {{ job.description|linebreaks }}
+                    </div>
+
+                    {% if job.required_skills.all %}
+                    <h4 class="mt-4 mb-3">Required Skills</h4>
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        {% for skill in job.required_skills.all %}
+                        <span class="badge bg-light text-dark">{{ skill.name }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if user.is_authenticated %}
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-start mt-4">
+                        <button class="btn btn-primary me-md-2">Apply Now</button>
+                        <button class="btn btn-outline-secondary">Save Job</button>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info mt-4">
+                        <a href="{% url 'login' %}" class="alert-link">Login</a> or
+                        <a href="{% url 'register' %}" class="alert-link">register</a> to apply for this job.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Job Summary</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-building"></i> Company</span>
+                            <span>{{ job.company }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-geo-alt"></i> Location</span>
+                            <span>{{ job.location }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-briefcase"></i> Job Type</span>
+                            <span>{{ job.get_job_type_display }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-cash"></i> Salary</span>
+                            <span>{{ job.salary|default:"Not specified" }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-clock"></i> Posted</span>
+                            <span>{{ job.posted_date|date:"M d, Y" }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            {% if similar_jobs %}
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Similar Jobs</h5>
+                </div>
+                <div class="card-body">
+                    {% for similar_job in similar_jobs %}
+                    <div class="mb-3">
+                        <h6><a href="{% url 'job_detail' similar_job.jobid %}">{{ similar_job.title }}</a></h6>
+                        <small class="text-muted">{{ similar_job.company }} • {{ similar_job.location }}</small>
+                    </div>
+                    {% if not forloop.last %}<hr>{% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
